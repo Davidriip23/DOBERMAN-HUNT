@@ -1,0 +1,22 @@
+# Dependencies
+node_modules
+dist
+dist-ssr
+
+# Databases & Runtime
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS & Editor
+.DS_Store
+.vscode
+.idea
+.netlify
+.vercel
