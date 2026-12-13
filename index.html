@@ -3168,14 +3168,14 @@ function getHeavyWeaponForRound() {
     if (b) return b;
   }
   // Sincronizar 100% con el arma definida para el nivel actual en DHX_LEVELS
-  if (typeof DHX_LEVELS !== 'undefined') {
+  try {
     const lvlId = (typeof dhxCampaignLevel === 'number' && dhxCampaignLevel > 0) ? dhxCampaignLevel : round;
     const lvl = DHX_LEVELS.find(l => l.id === lvlId);
     if (lvl && lvl.weapon) {
       const exact = HEAVY_WEAPONS.find(h => h.id === lvl.weapon);
       if (exact) return exact;
     }
-  }
+  } catch (_) {}
   const maxIdx = Math.max(0, HEAVY_WEAPONS.length - 2);
   const idx = Math.min(round - 1, maxIdx);
   return HEAVY_WEAPONS[idx];
