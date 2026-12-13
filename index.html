@@ -7803,6 +7803,12 @@ startRound = function() {
 
 const dhxLegacyStartGame = startGame;
 startGame = function() {
+  if (!_dhxIntroPlayed) {
+    _dhxIntroPlayed = true;
+    try { audioInit(); } catch (e) {}
+    playCinematic('intro', () => startGame());
+    return;
+  }
   dhxClose();
   if (dhxComplete) dhxComplete.classList.add("hidden");
   try { audioInit(); } catch (e) {}
