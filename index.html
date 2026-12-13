@@ -6719,12 +6719,12 @@ function loop(ms) {
     }
   }
 
-  // Corriente animada del río
+  // Corriente animada del río (fluye hacia el horizonte)
   for (let i = 0; i < riverRipples.length; i++) {
     const r = riverRipples[i];
     if (!r || !r.mesh) continue;
-    r.z += r.speed * rawDt;
-    if (r.z > 12) r.z = -56;
+    r.z -= r.speed * rawDt;
+    if (r.z < -56) r.z = 12;
     r.mesh.position.set(Math.sin(r.z * 0.085) * 8.5 + 1.0 + r.offset, 0.035, r.z);
   }
 
