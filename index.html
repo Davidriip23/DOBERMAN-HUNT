@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a0c10">
-<title>DOBERMAN HUNT — Edición 3D Remastered | By DavidRip23</title>
+<title>DOBERMAN HUNT 3D | By DavidRip23</title>
 <meta name="description" content="DOBERMAN HUNT: Juego arcade de caza 3D en primera persona con Atlas el Dóberman, armas con retroceso y arsenal pesado evolutivo.">
 
 <!-- Open Graph / Meta -->
@@ -340,14 +340,15 @@ body.cinematic-mode #combo-box {
 
 /* Left info panel */
 .left-info {
-  position: absolute; top: 95px; left: 24px; max-width: 230px; padding: 14px 18px;
+  position: absolute; top: 95px; left: 24px; min-width: 230px; max-width: 290px; padding: 14px 18px;
+  display: flex; flex-direction: column; gap: 6px;
 }
 .eyebrow {
-  font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--c-yellow);
-  font-weight: 800; font-family: var(--font-accent);
+  font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--c-yellow);
+  font-weight: 800; font-family: var(--font-accent); line-height: 1.3;
 }
 .map-name {
-  font-family: var(--font-russo); font-size: 15px; margin: 4px 0 8px; color: #fff;
+  font-family: var(--font-russo); font-size: 11px; line-height: 1.45; margin: 2px 0 4px; color: #fff;
 }
 .progress {
   height: 6px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden;
@@ -360,8 +361,11 @@ body.cinematic-mode #combo-box {
   box-shadow: 0 0 10px var(--c-yellow);
 }
 .wave-copy {
-  display: flex; justify-content: space-between; font-size: 11px;
-  color: var(--c-muted); margin-top: 7px; font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 9px;
+  line-height: 1.4; color: var(--c-muted); margin-top: 2px; font-weight: 600;
+}
+.subwave-tag {
+  font-size: 9px; line-height: 1.4; margin-top: 2px; position: static !important;
 }
 
 /* Combo indicator */
@@ -380,14 +384,18 @@ body.cinematic-mode #combo-box {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
 }
 .dog-status {
-  padding: 8px 12px; min-width: unset; max-width: 170px; border-radius: 12px;
+  padding: 10px 16px; width: fit-content; min-width: 190px; max-width: 320px; border-radius: 12px;
+  display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+}
+.dog-status .eyebrow {
+  display: flex; align-items: center; gap: 6px; margin: 0; line-height: 1.2;
 }
 .dog-status .scan {
-  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--c-yellow); margin-right: 5px; box-shadow: 0 0 6px var(--c-yellow);
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  background: var(--c-yellow); box-shadow: 0 0 6px var(--c-yellow);
 }
 .dog-status strong {
-  font-family: var(--font-russo); font-size: 11px; display: block; margin: 0; white-space: nowrap;
+  font-family: var(--font-russo); font-size: 9px; line-height: 1.45; display: block; margin: 0; white-space: normal;
 }
 .dog-status p {
   display: none !important; /* Filosofía menos es más: sin textos largos amontonados */
@@ -1765,7 +1773,7 @@ body.cinematic-mode .btn-nuke-ulti { display: none !important; }
       <div class="splash-glow"></div>
     </div>
     <h1 class="splash-title">DOBERMAN <span>HUNT 3D</span></h1>
-    <div class="splash-tagline">EDICIÓN 3D REMASTERED · BY DAVIDRIP23</div>
+    <div class="splash-tagline">EDICIÓN 3D · BY DAVIDRIP23</div>
     
     <div class="splash-progress-container">
       <div class="splash-progress-bar" id="splash-bar"></div>
