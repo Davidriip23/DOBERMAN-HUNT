@@ -6128,7 +6128,281 @@ function unlockGameOrientation() {
   } catch (err) {}
 }
 
+/* ==========================================================================
+   CINEMÁTICAS 2D (INTRO SUBIENDO EL CERRO + CAÍDA AL VACÍO POR CANSÓN)
+   ========================================================================== */
+let _dhxIntroPlayed = false;
+function playCinematic(type, onComplete) {
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    window.removeEventListener('keydown', onKey);
+    overlay.remove();
+    if (typeof onComplete === 'function') onComplete();
+  };
+  const onKey = e => {
+    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+      e.preventDefault();
+      finish();
+    }
+  };
+  window.addEventListener('keydown', onKey);
+
+  const overlay = document.createElement('div');
+  overlay.id = 'dhx-cinematic';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#05070d;display:flex;align-items:center;justify-content:center;overflow:hidden;';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 960;
+  canvas.height = 540;
+  canvas.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;';
+  overlay.appendChild(canvas);
+
+  const skipBtn = document.createElement('button');
+  skipBtn.textContent = 'SALTAR ⏭';
+  skipBtn.style.cssText = 'position:fixed;top:18px;right:20px;z-index:9999;background:rgba(12,16,26,0.85);color:#ffd166;border:1px solid rgba(255,209,102,0.55);border-radius:999px;padding:8px 16px;font-family:"Press Start 2P",monospace;font-size:10px;cursor:pointer;';
+  skipBtn.onclick = finish;
+  overlay.appendChild(skipBtn);
+  document.body.appendChild(overlay);
+
+  const ctx = canvas.getContext('2d');
+  const duration = type === 'intro' ? 5.2 : 3.8;
+  const startTs = performance.now();
+  let sfxStage = 0;
+
+  function drawBoy(x, y, walkPhase, angle = 0, flail = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    // Piernas
+    const legA = Math.sin(walkPhase) * 10;
+    ctx.strokeStyle = '#1e3a5f';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4 + legA, 22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(4 - legA, 22); ctx.stroke();
+    // Mochila
+    ctx.fillStyle = '#8b5e34';
+    ctx.fillRect(-15, -24, 10, 20);
+    // Torso (chaqueta verde caza)
+    ctx.fillStyle = '#2d6a4f';
+    ctx.fillRect(-8, -26, 16, 26);
+    // Brazos
+    ctx.strokeStyle = '#f1c27d';
+    ctx.lineWidth = 5;
+    if (flail) {
+      const f = Math.sin(walkPhase * 3) * 18;
+      ctx.beginPath(); ctx.moveTo(-8, -20); ctx.lineTo(-22, -32 + f); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, -20); ctx.lineTo(22, -32 - f); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(6, -20); ctx.lineTo(16, -8 + legA * 0.4); ctx.stroke();
+    }
+    // Cabeza + gorra
+    ctx.fillStyle = '#f1c27d';
+    ctx.beginPath(); ctx.arc(0, -35, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e63946';
+    ctx.beginPath(); ctx.arc(0, -39, 10, Math.PI, 0); ctx.fill();
+    ctx.fillRect(0, -40, 14, 4);
+    ctx.restore();
+  }
+
+  function drawDoberman(x, y, walkPhase, facing = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(facing, 1);
+    const leg = Math.sin(walkPhase) * 8;
+    // Patas
+    ctx.strokeStyle = '#11141a';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-12, 2); ctx.lineTo(-14 - leg, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, 2); ctx.lineTo(12 + leg, 20); ctx.stroke();
+    // Marcas café en patas
+    ctx.strokeStyle = '#c97a3d';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-13 - leg * 0.7, 13); ctx.lineTo(-14 - leg, 20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(11 + leg * 0.7, 13); ctx.lineTo(12 + leg, 20); ctx.stroke();
+    // Cuerpo
+    ctx.fillStyle = '#14171f';
+    ctx.beginPath(); ctx.ellipse(0, -2, 18, 9, -0.1, 0, Math.PI * 2); ctx.fill();
+    // Pecho café + collar rojo
+    ctx.fillStyle = '#c97a3d';
+    ctx.beginPath(); ctx.arc(13, -3, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e63946';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(11, -11); ctx.lineTo(18, -5); ctx.stroke();
+    // Cabeza + orejas puntiagudas
+    ctx.fillStyle = '#14171f';
+    ctx.beginPath(); ctx.ellipse(20, -14, 9, 6, -0.15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(24, -15, 9, 5);
+    ctx.beginPath(); ctx.moveTo(14, -19); ctx.lineTo(17, -30); ctx.lineTo(21, -19); ctx.fill();
+    // Ojo alerta
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(22, -15, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSubtitle(text, accent = '#ffffff') {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 960, 52);
+    ctx.fillRect(0, 488, 960, 52);
+    ctx.font = '14px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = accent;
+    ctx.fillText(text, 480, 520);
+  }
+
+  function frame(now) {
+    if (done) return;
+    const t = Math.min((now - startTs) / 1000, duration);
+    const p = t / duration;
+
+    if (type === 'intro') {
+      // Cielo amanecer
+      const sky = ctx.createLinearGradient(0, 0, 0, 488);
+      sky.addColorStop(0, '#1d2d50');
+      sky.addColorStop(0.45, '#e76f51');
+      sky.addColorStop(1, '#ffd166');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 960, 540);
+
+      // Sol naciente
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath(); ctx.arc(760, 155, 48, 0, Math.PI * 2); ctx.fill();
+
+      // Montañas lejanas
+      ctx.fillStyle = '#2b3a4a';
+      ctx.beginPath(); ctx.moveTo(0, 420); ctx.lineTo(180, 230); ctx.lineTo(380, 360); ctx.lineTo(590, 210); ctx.lineTo(820, 350); ctx.lineTo(960, 270); ctx.lineTo(960, 540); ctx.lineTo(0, 540); ctx.fill();
+
+      // Patos volando en formación V
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 5; i++) {
+        const dx = 920 - ((t * 115 + i * 55) % 1050);
+        const dy = 115 + Math.abs(i - 2) * 18 + Math.sin(t * 7 + i) * 5;
+        const flap = Math.sin(t * 14 + i) * 7;
+        ctx.beginPath();
+        ctx.moveTo(dx - 10, dy + flap);
+        ctx.lineTo(dx, dy);
+        ctx.lineTo(dx + 10, dy + flap);
+        ctx.stroke();
+      }
+
+      // Cerro / ladera empinada que escalan
+      ctx.fillStyle = '#2d4a22';
+      ctx.beginPath();
+      ctx.moveTo(0, 520);
+      ctx.quadraticCurveTo(320, 420, 620, 290);
+      ctx.lineTo(840, 265);
+      ctx.lineTo(960, 310);
+      ctx.lineTo(960, 540);
+      ctx.lineTo(0, 540);
+      ctx.fill();
+
+      // Posición del niño y Atlas escalando el cerro
+      const climb = Math.min(1, t / 4.2);
+      const bx = 90 + climb * 540;
+      const by = 455 - climb * 185 - Math.sin(climb * Math.PI) * 16;
+      const ax = bx + 58;
+      const ay = by - 14;
+      drawBoy(bx, by, t * 8.5, -0.18, false);
+      drawDoberman(ax, ay, t * 11, 1);
+
+      if (sfxStage === 0 && t > 0.6) {
+        sfxStage = 1;
+        try { tone(320, 0.12, 'sawtooth', 0.08, 480); } catch (_) {}
+      }
+      if (sfxStage === 1 && t > 2.5) {
+        sfxStage = 2;
+        try { tone(440, 0.14, 'triangle', 0.09, 260); } catch (_) {}
+      }
+
+      const sub = t < 2.4
+        ? 'SUBIENDO AL CERRO CON ATLAS...'
+        : '¡PATOS A LA VISTA! ¡A CAZAR!';
+      drawSubtitle(sub, t < 2.4 ? '#ffffff' : '#ffd166');
+    } else {
+      // GAME OVER: Resbalón y caída al vacío por cansón
+      const sky = ctx.createLinearGradient(0, 0, 0, 540);
+      sky.addColorStop(0, '#12081c');
+      sky.addColorStop(0.55, '#3b1024');
+      sky.addColorStop(1, '#090b12');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 960, 540);
+
+      // Barranco / acantilado a la izquierda y vacío a la derecha
+      ctx.fillStyle = '#2b2430';
+      ctx.beginPath();
+      ctx.moveTo(0, 210);
+      ctx.lineTo(395, 220);
+      ctx.lineTo(425, 245);
+      ctx.lineTo(360, 540);
+      ctx.lineTo(0, 540);
+      ctx.fill();
+
+      // Niebla del abismo abajo
+      const mist = ctx.createLinearGradient(0, 390, 0, 500);
+      mist.addColorStop(0, 'rgba(180,200,220,0)');
+      mist.addColorStop(1, 'rgba(180,200,220,0.28)');
+      ctx.fillStyle = mist;
+      ctx.fillRect(360, 390, 600, 120);
+
+      // Atlas mirando desde el borde del precipicio
+      drawDoberman(285, 200, t * 3, 1);
+
+      if (t < 1.0) {
+        // Niño tambaleándose en el borde
+        const wobble = Math.sin(t * 26) * 0.25;
+        drawBoy(385 + Math.sin(t * 20) * 4, 198, t * 14, wobble, true);
+        drawSubtitle('¡TE ACERCASTE DEMASIADO AL BORDE...!', '#ffd166');
+      } else {
+        // Caída libre girando al vacío
+        const ft = t - 1.0;
+        if (sfxStage === 0) {
+          sfxStage = 1;
+          try { tone(880, 0.75, 'sine', 0.12, 140); } catch (_) {}
+        }
+        const fx = 415 + ft * 95;
+        const fy = 200 + ft * ft * 240;
+        drawBoy(fx, fy, t * 16, ft * 7.5, true);
+
+        // Sello cómico ¡POR CANSÓN!
+        ctx.save();
+        ctx.translate(650, 160);
+        ctx.rotate(-0.08);
+        ctx.font = 'bold 28px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ff3b30';
+        ctx.fillText('¡POR CANSÓN!', 0, 0);
+        ctx.restore();
+
+        if (sfxStage === 1 && ft > 1.7) {
+          sfxStage = 2;
+          try { tone(110, 0.25, 'square', 0.14, 45); } catch (_) {}
+        }
+        drawSubtitle('¡RESBALASTE Y CAÍSTE AL VACÍO!', '#ff6b6b');
+      }
+    }
+
+    // Fade out suave al final
+    if (p > 0.88) {
+      ctx.fillStyle = `rgba(5,7,13,${(p - 0.88) / 0.12})`;
+      ctx.fillRect(0, 0, 960, 540);
+    }
+
+    if (t >= duration) finish();
+    else requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 function startGame() {
+  if (!_dhxIntroPlayed) {
+    _dhxIntroPlayed = true;
+    playCinematic('intro', () => startGame());
+    return;
+  }
   try { audioInit(); } catch(e) {}
   requestGameFullscreen();
   difficulty = $('difficulty') ? $('difficulty').value : 'normal';
@@ -6217,7 +6491,9 @@ function gameOver() {
   unlockGameOrientation();
   saveBest();
   $('crosshair').classList.add('hidden');
-  $('game-over').classList.remove('hidden');
+  playCinematic('gameover', () => {
+    $('game-over').classList.remove('hidden');
+  });
   $('end-score').textContent = score.toLocaleString('es-ES');
   $('end-round').textContent = round;
   $('end-kills').textContent = totalKills;
