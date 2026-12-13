@@ -3903,6 +3903,7 @@ function makeEnvironment(index) {
   environment.add(mountains);
 
   // Árboles cúbicos estilo Minecraft con InstancedMesh (2 draw calls en lugar de 144)
+  // Corredor despejado en z = -18 (±3.8) para que el camión de policía nunca atraviese árboles ni rocas
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   const trunkMat = mat(cfg.trunk, { roughness: 0.9 });
   const leafMat = mat(cfg.leaf, { roughness: 0.95 });
@@ -3910,7 +3911,8 @@ function makeEnvironment(index) {
   const leaves = new THREE.InstancedMesh(unitBox, leafMat, 36 * 3);
   for (let i = 0; i < 36; i++) {
     const x = (i % 2 ? -1 : 1) * (14 + Math.random() * 32);
-    const z = -3 - Math.random() * 48;
+    let z = -3 - Math.random() * 48;
+    if (Math.abs(z - (-18)) < 4.2) z = z > -18 ? -13.2 : -22.8;
     const h = 3.2 + Math.random() * 3.5;
     dummy.position.set(x, h / 2, z);
     dummy.scale.set(0.7, h, 0.7);
@@ -3938,12 +3940,13 @@ function makeEnvironment(index) {
   environment.add(leaves);
 
   // ===== NATURALEZA Y VIDA DEL ENTORNO (InstancedMesh: Rocas, Arbustos/Juncos, Flores y Partículas) =====
-  // 1. Rocas y piedras en las orillas del río y el valle
+  // 1. Rocas y piedras en las orillas del río y el valle (respetando el camino policial z = -18)
   const rockGeo = new THREE.DodecahedronGeometry(0.65, 0);
   const rockColor = index === 4 ? 0x6e2416 : index === 6 ? 0x261d4a : index === 2 ? 0x94a3b8 : 0x6b7280;
   const rocks = new THREE.InstancedMesh(rockGeo, mat(rockColor, { roughness: 0.92 }), 46);
   for (let i = 0; i < 46; i++) {
-    const z = -52 + Math.random() * 62;
+    let z = -52 + Math.random() * 62;
+    if (Math.abs(z - (-18)) < 3.6) z = z > -18 ? -14.0 : -22.0;
     const side = i % 2 === 0 ? -1 : 1;
     const x = riverCenterX(z) + side * (5.2 + Math.random() * 14);
     const s = 0.5 + Math.random() * 1.4;
@@ -3956,11 +3959,12 @@ function makeEnvironment(index) {
   rocks.instanceMatrix.needsUpdate = true;
   environment.add(rocks);
 
-  // 2. Arbustos, pasto alto y juncos ribereños
+  // 2. Arbustos, pasto alto y juncos ribereños (respetando el camino policial z = -18)
   const bushColor = index === 1 ? 0xc2410c : index === 2 ? 0x476b78 : index === 4 ? 0x8f2d14 : index === 6 ? 0x00d4b8 : 0x2f6b3c;
   const bushes = new THREE.InstancedMesh(unitBox, mat(bushColor, { roughness: 0.95 }), 90);
   for (let i = 0; i < 90; i++) {
-    const z = -52 + Math.random() * 62;
+    let z = -52 + Math.random() * 62;
+    if (Math.abs(z - (-18)) < 3.6) z = z > -18 ? -14.0 : -22.0;
     const side = i % 2 === 0 ? -1 : 1;
     const dist = i < 48 ? (5.0 + Math.random() * 3.8) : (9.5 + Math.random() * 24);
     const x = riverCenterX(z) + side * dist;
@@ -4006,7 +4010,10 @@ function makeEnvironment(index) {
     ambientMotes.push({ mesh: mm, bx, by, bz, phase: Math.random() * Math.PI * 2, speed: 0.8 + Math.random() * 1.4 });
   }
 
-  // 5. Camión de Policía 4x4 que atraviesa el valle y cruza el río
+  // 5. Camino despejado + Camión de Policía 4x4 que atraviesa el valle y cruza el río sin tocar árboles
+  const roadMesh = mesh(new THREE.PlaneGeometry(110, 4.2), mat(bankColor, { roughness: 0.96 }), environment, 0, -0.015, -18);
+  roadMesh.rotation.x = -Math.PI / 2;
+
   policeTruck = new THREE.Group();
   const pBlue = mat(0x0f2b48, { roughness: 0.45, metalness: 0.25 });
   const pWhite = mat(0xf8fafc, { roughness: 0.5 });
@@ -4015,6 +4022,9 @@ function makeEnvironment(index) {
   box(policeTruck, pWhite, -0.35, 1.38, 0, 2.3, 0.72, 1.48); // cabina + caja
   box(policeTruck, mat(0x00b4d8, { roughness: 0.1, metalness: 0.8 }), 0.82, 1.4, 0, 0.12, 0.48, 1.32); // parabrisas
   box(policeTruck, pBlue, -0.35, 1.18, 0, 2.34, 0.18, 1.52); // franja policía
+  // Faros delanteros luminosos
+  box(policeTruck, mat(0xfff3b0, { emissive: 0xffd166, emissiveIntensity: 2.2 }), 1.92, 0.78, -0.48, 0.08, 0.2, 0.28);
+  box(policeTruck, mat(0xfff3b0, { emissive: 0xffd166, emissiveIntensity: 2.2 }), 1.92, 0.78, 0.48, 0.08, 0.2, 0.28);
   // 4 ruedas
   [[-1.2, 0.36, 0.82], [1.2, 0.36, 0.82], [-1.2, 0.36, -0.82], [1.2, 0.36, -0.82]].forEach(([wx, wy, wz]) => {
     box(policeTruck, pWheel, wx, wy, wz, 0.72, 0.72, 0.28);
@@ -4023,6 +4033,7 @@ function makeEnvironment(index) {
   const tRed = box(policeTruck, mat(0xff0040, { emissive: 0xff0040, emissiveIntensity: 2.6 }), 0.2, 1.84, -0.32, 0.24, 0.16, 0.26);
   const tBlue = box(policeTruck, mat(0x00b4d8, { emissive: 0x00b4d8, emissiveIntensity: 2.6 }), 0.2, 1.84, 0.32, 0.24, 0.16, 0.26);
   policeTruckLights = { red: tRed, blue: tBlue };
+  policeTruck.scale.set(1.22, 1.22, 1.22);
   policeTruck.position.set(-34, 0.02, -18);
   policeTruckDir = 1;
   environment.add(policeTruck);
@@ -4038,7 +4049,8 @@ function makeEnvironment(index) {
   const pRed = box(policePlane, mat(0xff0040, { emissive: 0xff0040, emissiveIntensity: 2.8 }), 0.2, 0.36, -2.55, 0.22, 0.18, 0.22);
   const pBlueL = box(policePlane, mat(0x00b4d8, { emissive: 0x00b4d8, emissiveIntensity: 2.8 }), 0.2, 0.36, 2.55, 0.22, 0.18, 0.22);
   policePlaneLights = { red: pRed, blue: pBlueL };
-  policePlane.position.set(48, 18.5, -34);
+  policePlane.scale.set(1.28, 1.28, 1.28);
+  policePlane.position.set(48, 16.5, -30);
   policePlane.rotation.y = Math.PI;
   environment.add(policePlane);
 
@@ -6361,16 +6373,21 @@ function playCinematic(type, onComplete) {
         : '¡PATOS A LA VISTA! ¡A CAZAR!';
       drawSubtitle(sub, t < 2.4 ? '#ffffff' : '#ffd166');
     } else {
-      // GAME OVER: Resbalón y caída al vacío por cansón
-      const sky = ctx.createLinearGradient(0, 0, 0, 540);
-      sky.addColorStop(0, '#12081c');
-      sky.addColorStop(0.55, '#3b1024');
-      sky.addColorStop(1, '#090b12');
+      // GAME OVER: Coherencia 100% con el bioma activo (mismo cielo, terreno y río)
+      const biome = (typeof maps !== 'undefined' && maps[mapId]) ? maps[mapId] : { sky: 0xffd8a8, fog: 0xf5c396, ground: 0x50694e, water: 0x478996, leaf: 0x3d664a };
+      const hex = n => '#' + (n & 0xffffff).toString(16).padStart(6, '0');
+      const sky = ctx.createLinearGradient(0, 0, 0, 488);
+      sky.addColorStop(0, hex(biome.sky));
+      sky.addColorStop(1, hex(biome.fog));
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, 960, 540);
 
-      // Barranco / acantilado a la izquierda y río abajo a la derecha
-      ctx.fillStyle = '#2b2430';
+      // Montañas del mismo entorno al fondo
+      ctx.fillStyle = 'rgba(20, 32, 28, 0.35)';
+      ctx.beginPath(); ctx.moveTo(0, 438); ctx.lineTo(220, 210); ctx.lineTo(460, 360); ctx.lineTo(700, 195); ctx.lineTo(960, 340); ctx.lineTo(960, 438); ctx.fill();
+
+      // Barranco / cerro del mismo color del bioma a la izquierda
+      ctx.fillStyle = hex(biome.ground);
       ctx.beginPath();
       ctx.moveTo(0, 210);
       ctx.lineTo(395, 220);
@@ -6378,9 +6395,12 @@ function playCinematic(type, onComplete) {
       ctx.lineTo(360, 540);
       ctx.lineTo(0, 540);
       ctx.fill();
+      // Franja de pasto/vegetación superior
+      ctx.fillStyle = hex(biome.leaf);
+      ctx.fillRect(0, 206, 395, 16);
 
-      // Río en el fondo del abismo
-      ctx.fillStyle = '#1d6f8a';
+      // Río del mismo color del bioma en el fondo del abismo
+      ctx.fillStyle = hex(biome.water);
       ctx.fillRect(360, 438, 600, 60);
       ctx.fillStyle = 'rgba(224,247,255,0.45)';
       for (let r = 0; r < 6; r++) {
