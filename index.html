@@ -2646,6 +2646,8 @@ let policeLightLeft = null, policeLightRight = null, policeSirenFlashTimer = 0;
 
 // Nubes dinámicas y aves pacíficas de la Tregua
 let driftingClouds = [];
+let riverRipples = [];
+let ambientMotes = [];
 let peacefulDucks = [];
 
 /* ==========================================================================
@@ -3164,6 +3166,15 @@ function getHeavyWeaponForRound() {
   if (isBazookaUnlocked && selectedHeavyWeapon === 'bazooka') {
     const b = HEAVY_WEAPONS.find(h => h.id === 'bazooka');
     if (b) return b;
+  }
+  // Sincronizar 100% con el arma definida para el nivel actual en DHX_LEVELS
+  if (typeof DHX_LEVELS !== 'undefined') {
+    const lvlId = (typeof dhxCampaignLevel === 'number' && dhxCampaignLevel > 0) ? dhxCampaignLevel : round;
+    const lvl = DHX_LEVELS.find(l => l.id === lvlId);
+    if (lvl && lvl.weapon) {
+      const exact = HEAVY_WEAPONS.find(h => h.id === lvl.weapon);
+      if (exact) return exact;
+    }
   }
   const maxIdx = Math.max(0, HEAVY_WEAPONS.length - 2);
   const idx = Math.min(round - 1, maxIdx);
@@ -3817,9 +3828,51 @@ function makeEnvironment(index) {
   const floor = mesh(new THREE.PlaneGeometry(260, 160), groundMat, environment, 0, -0.04, -25);
   floor.rotation.x = -Math.PI / 2;
 
-  const lake = mesh(new THREE.CircleGeometry(1, 64), waterMat, environment, 1, 0.015, -11);
-  lake.rotation.x = -Math.PI / 2;
-  lake.scale.set(18, 12, 1);
+  // ===== RÍO SINUOSO CON ORILLAS Y CORRIENTE ANIMADA =====
+  const riverCenterX = z => Math.sin(z * 0.085) * 8.5 + 1.0;
+  function buildRiverRibbon(width, yPos, segs = 48) {
+    const positions = [];
+    const indices = [];
+    const zStart = 14, zEnd = -58;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const z = zStart + (zEnd - zStart) * t;
+      const cx = riverCenterX(z);
+      const w = width * (0.85 + 0.25 * Math.sin(t * Math.PI * 2.5));
+      positions.push(cx - w / 2, yPos, z, cx + w / 2, yPos, z);
+      if (i < segs) {
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const bankColor = index === 2 ? 0xcbd5e1 : index === 4 ? 0x5c1a10 : index === 6 ? 0x1b1438 : 0x7a6a53;
+  const bankMat = mat(bankColor, { roughness: 0.95 });
+  const riverBank = new THREE.Mesh(buildRiverRibbon(11.6, 0.004), bankMat);
+  environment.add(riverBank);
+
+  const riverMesh = new THREE.Mesh(buildRiverRibbon(8.6, 0.02), waterMat);
+  environment.add(riverMesh);
+
+  // Destellos animados de la corriente del río
+  riverRipples = [];
+  const rippleGeo = new THREE.BoxGeometry(1.1, 0.02, 2.4);
+  const rippleColor = index === 6 ? 0x00f5d4 : index === 4 ? 0xff7b54 : 0xe0f7ff;
+  const rippleMat = mat(rippleColor, { transparent: true, opacity: 0.45, emissive: rippleColor, emissiveIntensity: index >= 3 ? 0.6 : 0.15 });
+  for (let i = 0; i < 24; i++) {
+    const z = -54 + Math.random() * 64;
+    const offset = (Math.random() - 0.5) * 5.2;
+    const rm = new THREE.Mesh(rippleGeo, rippleMat);
+    rm.position.set(riverCenterX(z) + offset, 0.035, z);
+    rm.scale.set(0.5 + Math.random() * 0.9, 1, 0.6 + Math.random() * 1.1);
+    environment.add(rm);
+    riverRipples.push({ mesh: rm, z, offset, speed: 3.2 + Math.random() * 2.4 });
+  }
 
   // Montañas con InstancedMesh (1 draw call en lugar de 28)
   const mountainGeo = new THREE.ConeGeometry(1, 1, 5);
@@ -3873,6 +3926,75 @@ function makeEnvironment(index) {
   leaves.instanceMatrix.needsUpdate = true;
   environment.add(trunks);
   environment.add(leaves);
+
+  // ===== NATURALEZA Y VIDA DEL ENTORNO (InstancedMesh: Rocas, Arbustos/Juncos, Flores y Partículas) =====
+  // 1. Rocas y piedras en las orillas del río y el valle
+  const rockGeo = new THREE.DodecahedronGeometry(0.65, 0);
+  const rockColor = index === 4 ? 0x6e2416 : index === 6 ? 0x261d4a : index === 2 ? 0x94a3b8 : 0x6b7280;
+  const rocks = new THREE.InstancedMesh(rockGeo, mat(rockColor, { roughness: 0.92 }), 46);
+  for (let i = 0; i < 46; i++) {
+    const z = -52 + Math.random() * 62;
+    const side = i % 2 === 0 ? -1 : 1;
+    const x = riverCenterX(z) + side * (5.2 + Math.random() * 14);
+    const s = 0.5 + Math.random() * 1.4;
+    dummy.position.set(x, s * 0.28, z);
+    dummy.rotation.set(Math.random(), Math.random() * Math.PI, Math.random());
+    dummy.scale.set(s * 1.2, s * 0.7, s);
+    dummy.updateMatrix();
+    rocks.setMatrixAt(i, dummy.matrix);
+  }
+  rocks.instanceMatrix.needsUpdate = true;
+  environment.add(rocks);
+
+  // 2. Arbustos, pasto alto y juncos ribereños
+  const bushColor = index === 1 ? 0xc2410c : index === 2 ? 0x476b78 : index === 4 ? 0x8f2d14 : index === 6 ? 0x00d4b8 : 0x2f6b3c;
+  const bushes = new THREE.InstancedMesh(unitBox, mat(bushColor, { roughness: 0.95 }), 90);
+  for (let i = 0; i < 90; i++) {
+    const z = -52 + Math.random() * 62;
+    const side = i % 2 === 0 ? -1 : 1;
+    const dist = i < 48 ? (5.0 + Math.random() * 3.8) : (9.5 + Math.random() * 24);
+    const x = riverCenterX(z) + side * dist;
+    const w = 0.7 + Math.random() * 1.1;
+    const h = 0.6 + Math.random() * 1.2;
+    dummy.position.set(x, h * 0.45, z);
+    dummy.rotation.set(0, Math.random() * Math.PI, 0);
+    dummy.scale.set(w, h, w);
+    dummy.updateMatrix();
+    bushes.setMatrixAt(i, dummy.matrix);
+  }
+  bushes.instanceMatrix.needsUpdate = true;
+  environment.add(bushes);
+
+  // 3. Flores silvestres / flora luminosa según bioma
+  const floraColor = index === 0 ? 0xfacc15 : index === 1 ? 0xfb923c : index === 2 ? 0xe0f2fe : index === 3 ? 0x38bdf8 : index === 4 ? 0xff4d6d : index === 5 ? 0x39ff14 : 0xff007f;
+  const floraMat = mat(floraColor, { emissive: floraColor, emissiveIntensity: index >= 3 ? 1.2 : 0.25 });
+  const flora = new THREE.InstancedMesh(unitBox, floraMat, 64);
+  for (let i = 0; i < 64; i++) {
+    const z = -48 + Math.random() * 58;
+    const side = i % 2 === 0 ? -1 : 1;
+    const x = riverCenterX(z) + side * (5.6 + Math.random() * 18);
+    dummy.position.set(x, 0.25, z);
+    dummy.rotation.set(0, Math.random() * Math.PI, 0);
+    dummy.scale.set(0.32, 0.38, 0.32);
+    dummy.updateMatrix();
+    flora.setMatrixAt(i, dummy.matrix);
+  }
+  flora.instanceMatrix.needsUpdate = true;
+  environment.add(flora);
+
+  // 4. Luciérnagas / polen / partículas vivas flotando en el ambiente
+  ambientMotes = [];
+  const moteGeo = new THREE.OctahedronGeometry(0.11, 0);
+  const moteMat = mat(floraColor, { emissive: floraColor, emissiveIntensity: 1.8, transparent: true, opacity: 0.85 });
+  for (let i = 0; i < 32; i++) {
+    const mm = new THREE.Mesh(moteGeo, moteMat);
+    const bx = (Math.random() - 0.5) * 46;
+    const by = 0.9 + Math.random() * 7.5;
+    const bz = -42 + Math.random() * 48;
+    mm.position.set(bx, by, bz);
+    environment.add(mm);
+    ambientMotes.push({ mesh: mm, bx, by, bz, phase: Math.random() * Math.PI * 2, speed: 0.8 + Math.random() * 1.4 });
+  }
 
   // ===== ELEMENTOS DE CIELO POR MAPA (CON NUBES DINÁMICAS DRIFTING) =====
   driftingClouds = [];
@@ -6587,6 +6709,24 @@ function loop(ms) {
       c.group.position.x += c.speed * rawDt;
       if (c.group.position.x > 65) c.group.position.x = -65;
     }
+  }
+
+  // Corriente animada del río
+  for (let i = 0; i < riverRipples.length; i++) {
+    const r = riverRipples[i];
+    if (!r || !r.mesh) continue;
+    r.z += r.speed * rawDt;
+    if (r.z > 12) r.z = -56;
+    r.mesh.position.set(Math.sin(r.z * 0.085) * 8.5 + 1.0 + r.offset, 0.035, r.z);
+  }
+
+  // Luciérnagas / partículas vivas del entorno
+  const moteTime = performance.now() * 0.001;
+  for (let i = 0; i < ambientMotes.length; i++) {
+    const m = ambientMotes[i];
+    if (!m || !m.mesh) continue;
+    m.mesh.position.x = m.bx + Math.sin(moteTime * m.speed + m.phase) * 1.6;
+    m.mesh.position.y = m.by + Math.cos(moteTime * m.speed * 0.8 + m.phase) * 0.7;
   }
 
   if (toastTimer > 0) {
