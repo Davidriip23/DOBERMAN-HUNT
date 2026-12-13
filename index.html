@@ -2656,6 +2656,8 @@ let policeLightLeft = null, policeLightRight = null, policeSirenFlashTimer = 0;
 let driftingClouds = [];
 let riverRipples = [];
 let ambientMotes = [];
+let policeTruck = null, policeTruckDir = 1, policeTruckLights = null;
+let policePlane = null, policePlaneProp = null, policePlaneLights = null;
 let peacefulDucks = [];
 
 /* ==========================================================================
@@ -4003,6 +4005,42 @@ function makeEnvironment(index) {
     environment.add(mm);
     ambientMotes.push({ mesh: mm, bx, by, bz, phase: Math.random() * Math.PI * 2, speed: 0.8 + Math.random() * 1.4 });
   }
+
+  // 5. Camión de Policía 4x4 que atraviesa el valle y cruza el río
+  policeTruck = new THREE.Group();
+  const pBlue = mat(0x0f2b48, { roughness: 0.45, metalness: 0.25 });
+  const pWhite = mat(0xf8fafc, { roughness: 0.5 });
+  const pWheel = mat(0x111318, { roughness: 0.9 });
+  box(policeTruck, pBlue, 0, 0.72, 0, 3.8, 0.78, 1.55); // chasis
+  box(policeTruck, pWhite, -0.35, 1.38, 0, 2.3, 0.72, 1.48); // cabina + caja
+  box(policeTruck, mat(0x00b4d8, { roughness: 0.1, metalness: 0.8 }), 0.82, 1.4, 0, 0.12, 0.48, 1.32); // parabrisas
+  box(policeTruck, pBlue, -0.35, 1.18, 0, 2.34, 0.18, 1.52); // franja policía
+  // 4 ruedas
+  [[-1.2, 0.36, 0.82], [1.2, 0.36, 0.82], [-1.2, 0.36, -0.82], [1.2, 0.36, -0.82]].forEach(([wx, wy, wz]) => {
+    box(policeTruck, pWheel, wx, wy, wz, 0.72, 0.72, 0.28);
+  });
+  // Sirena techo camión
+  const tRed = box(policeTruck, mat(0xff0040, { emissive: 0xff0040, emissiveIntensity: 2.6 }), 0.2, 1.84, -0.32, 0.24, 0.16, 0.26);
+  const tBlue = box(policeTruck, mat(0x00b4d8, { emissive: 0x00b4d8, emissiveIntensity: 2.6 }), 0.2, 1.84, 0.32, 0.24, 0.16, 0.26);
+  policeTruckLights = { red: tRed, blue: tBlue };
+  policeTruck.position.set(-34, 0.02, -18);
+  policeTruckDir = 1;
+  environment.add(policeTruck);
+
+  // 6. Avioneta de Policía patrullando el cielo
+  policePlane = new THREE.Group();
+  box(policePlane, pWhite, 0, 0, 0, 3.6, 0.65, 0.7); // fuselaje
+  box(policePlane, pBlue, -0.2, 0.05, 0, 3.64, 0.2, 0.74); // franja azul
+  box(policePlane, pWhite, 0.2, 0.28, 0, 1.0, 0.12, 5.2); // alas
+  box(policePlane, pBlue, -1.6, 0.45, 0, 0.7, 0.85, 0.12); // cola vertical
+  box(policePlane, pWhite, -1.6, 0.12, 0, 0.6, 0.1, 1.9); // cola horizontal
+  policePlaneProp = box(policePlane, mat(0x222222, { metalness: 0.7 }), 1.88, 0, 0, 0.08, 1.25, 0.14); // hélice
+  const pRed = box(policePlane, mat(0xff0040, { emissive: 0xff0040, emissiveIntensity: 2.8 }), 0.2, 0.36, -2.55, 0.22, 0.18, 0.22);
+  const pBlueL = box(policePlane, mat(0x00b4d8, { emissive: 0x00b4d8, emissiveIntensity: 2.8 }), 0.2, 0.36, 2.55, 0.22, 0.18, 0.22);
+  policePlaneLights = { red: pRed, blue: pBlueL };
+  policePlane.position.set(48, 18.5, -34);
+  policePlane.rotation.y = Math.PI;
+  environment.add(policePlane);
 
   // ===== ELEMENTOS DE CIELO POR MAPA (CON NUBES DINÁMICAS DRIFTING) =====
   driftingClouds = [];
@@ -6331,7 +6369,7 @@ function playCinematic(type, onComplete) {
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, 960, 540);
 
-      // Barranco / acantilado a la izquierda y vacío a la derecha
+      // Barranco / acantilado a la izquierda y río abajo a la derecha
       ctx.fillStyle = '#2b2430';
       ctx.beginPath();
       ctx.moveTo(0, 210);
@@ -6341,15 +6379,17 @@ function playCinematic(type, onComplete) {
       ctx.lineTo(0, 540);
       ctx.fill();
 
-      // Niebla del abismo abajo
-      const mist = ctx.createLinearGradient(0, 390, 0, 500);
-      mist.addColorStop(0, 'rgba(180,200,220,0)');
-      mist.addColorStop(1, 'rgba(180,200,220,0.28)');
-      ctx.fillStyle = mist;
-      ctx.fillRect(360, 390, 600, 120);
+      // Río en el fondo del abismo
+      ctx.fillStyle = '#1d6f8a';
+      ctx.fillRect(360, 438, 600, 60);
+      ctx.fillStyle = 'rgba(224,247,255,0.45)';
+      for (let r = 0; r < 6; r++) {
+        const rx = 380 + ((r * 105 + t * 90) % 560);
+        ctx.fillRect(rx, 452 + (r % 2) * 14, 46, 4);
+      }
 
-      // Atlas mirando desde el borde del precipicio
-      drawDoberman(285, 200, t * 3, 1);
+      // Atlas se detiene en el borde mirando caer al niño
+      drawDoberman(285, 200, t < 0.8 ? t * 4 : 0, 1);
 
       if (t < 1.0) {
         // Niño tambaleándose en el borde
@@ -6357,19 +6397,49 @@ function playCinematic(type, onComplete) {
         drawBoy(385 + Math.sin(t * 20) * 4, 198, t * 14, wobble, true);
         drawSubtitle('¡TE ACERCASTE DEMASIADO AL BORDE...!', '#ffd166');
       } else {
-        // Caída libre girando al vacío
+        // Caída libre girando hacia el río
         const ft = t - 1.0;
         if (sfxStage === 0) {
           sfxStage = 1;
           try { tone(880, 0.75, 'sine', 0.12, 140); } catch (_) {}
         }
-        const fx = 415 + ft * 95;
-        const fy = 200 + ft * ft * 240;
-        drawBoy(fx, fy, t * 16, ft * 7.5, true);
+        const fx = 415 + ft * 110;
+        const fy = 200 + ft * ft * 245;
+        if (fy < 455) {
+          drawBoy(fx, fy, t * 16, ft * 7.5, true);
+        }
+
+        // ¡SALPICADURA GIGANTE DE AGUA AL CAER AL RÍO!
+        if (fy >= 435) {
+          if (sfxStage === 1) {
+            sfxStage = 2;
+            try { noise(0.38, 0.18, 950); tone(160, 0.25, 'triangle', 0.12, 60); } catch (_) {}
+          }
+          const st = Math.max(0, ft - 0.98);
+          const splashX = 528;
+          ctx.fillStyle = 'rgba(224,247,255,0.88)';
+          for (let d = 0; d < 14; d++) {
+            const ang = -Math.PI * 0.12 - (d / 13) * Math.PI * 0.76;
+            const spd = 120 + (d % 3) * 45;
+            const dx = splashX + Math.cos(ang) * spd * st;
+            const dy = 442 + Math.sin(ang) * spd * st + 260 * st * st;
+            if (dy < 485) {
+              ctx.beginPath();
+              ctx.arc(dx, dy, 4 + (d % 3) * 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          // Ondas expansivas en el río
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(splashX, 446, 22 + st * 90, 6 + st * 14, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         // Sello cómico ¡POR CANSÓN!
         ctx.save();
-        ctx.translate(650, 160);
+        ctx.translate(680, 155);
         ctx.rotate(-0.08);
         ctx.font = 'bold 28px "Press Start 2P", monospace';
         ctx.textAlign = 'center';
@@ -6377,11 +6447,7 @@ function playCinematic(type, onComplete) {
         ctx.fillText('¡POR CANSÓN!', 0, 0);
         ctx.restore();
 
-        if (sfxStage === 1 && ft > 1.7) {
-          sfxStage = 2;
-          try { tone(110, 0.25, 'square', 0.14, 45); } catch (_) {}
-        }
-        drawSubtitle('¡RESBALASTE Y CAÍSTE AL VACÍO!', '#ff6b6b');
+        drawSubtitle('¡AL AGUA POR CANSÓN! ATLAS SE QUEDÓ MIRANDO', '#7dd3fc');
       }
     }
 
@@ -7011,6 +7077,35 @@ function loop(ms) {
     if (!m || !m.mesh) continue;
     m.mesh.position.x = m.bx + Math.sin(moteTime * m.speed + m.phase) * 1.6;
     m.mesh.position.y = m.by + Math.cos(moteTime * m.speed * 0.8 + m.phase) * 0.7;
+  }
+
+  // Camión de Policía 4x4 atravesando el valle y cruzando el río
+  if (policeTruck) {
+    policeTruck.position.x += policeTruckDir * 6.5 * rawDt;
+    if (policeTruck.position.x > 38) { policeTruckDir = -1; policeTruck.rotation.y = Math.PI; }
+    else if (policeTruck.position.x < -38) { policeTruckDir = 1; policeTruck.rotation.y = 0; }
+    const riverX = Math.sin(policeTruck.position.z * 0.085) * 8.5 + 1.0;
+    const inRiver = Math.abs(policeTruck.position.x - riverX) < 5.0;
+    policeTruck.position.y = (inRiver ? -0.18 : 0.02) + Math.abs(Math.sin(moteTime * 12)) * 0.08;
+    if (policeTruckLights) {
+      const flash = Math.floor(moteTime * 8) % 2 === 0;
+      policeTruckLights.red.material.emissiveIntensity = flash ? 3.2 : 0.2;
+      policeTruckLights.blue.material.emissiveIntensity = flash ? 0.2 : 3.2;
+    }
+  }
+
+  // Avioneta de Policía patrullando el cielo
+  if (policePlane) {
+    policePlane.position.x -= 11.5 * rawDt;
+    if (policePlane.position.x < -56) policePlane.position.x = 56;
+    policePlane.position.y = 18.5 + Math.sin(moteTime * 1.6) * 1.1;
+    policePlane.rotation.z = Math.sin(moteTime * 1.6) * 0.08;
+    if (policePlaneProp) policePlaneProp.rotation.x += 28 * rawDt;
+    if (policePlaneLights) {
+      const flash = Math.floor(moteTime * 6) % 2 === 0;
+      policePlaneLights.red.material.emissiveIntensity = flash ? 3.2 : 0.3;
+      policePlaneLights.blue.material.emissiveIntensity = flash ? 0.3 : 3.2;
+    }
   }
 
   if (toastTimer > 0) {
