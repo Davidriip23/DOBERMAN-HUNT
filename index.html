@@ -7121,6 +7121,7 @@ function dhxBuildUI() {
     if (a === 'next-level') dhxNextLevel();
     if (a === 'select-level') dhxSelectLevel(Number(action.dataset.level));
     if (a === 'select-map') dhxSelectLevel(Number(action.dataset.level));
+    if (a === 'select-special-map') { const mid = Number(action.dataset.map); if (unlockedMaps.includes(mid)) { currentMapIndex = mid; if (typeof makeEnvironment === 'function') makeEnvironment(mid); dhxClose(); dhxToast('Bioma ' + (maps[mid]?.name || '') + ' seleccionado.'); } }
     if (a === 'buy-cosmetic') dhxBuyCosmetic(action.dataset.item);
     if (a === 'equip-cosmetic') dhxEquipCosmetic(action.dataset.item);
     if (a === 'demo-medals') { dhxProgress.medals += Number(action.dataset.amount || 5); dhxSaveProgress(); dhxRenderModal('shop'); }
@@ -7152,7 +7153,17 @@ function dhxRenderModal(kind) {
     }).join('')}</div>`;
   } else if (kind === 'maps') {
     title.textContent = 'Mapas y biomas';
-    body.innerHTML = `<div class="dhx-grid">${maps.map((m, i) => { const first = DHX_LEVELS.find(l => l.map === i); const unlocked = dhxProgress.currentLevel >= first.id; return `<div class="dhx-card ${unlocked ? '' : 'locked'}"><div class="dhx-icon">${unlocked ? ['🌅','🔥','❄️','🌌'][i] : '🔒'}</div><h3>${m.name}</h3><p>Niveles ${first.id}–${DHX_LEVELS.filter(l => l.map === i).slice(-1)[0].id}<br>${m.time}<br>${unlocked ? 'Disponible' : 'Se desbloquea en nivel ' + first.id}</p><button ${unlocked ? '' : 'disabled'} data-dhx-action="select-map" data-level="${first.id}">${unlocked ? 'Jugar aquí' : 'Bloqueado'}</button></div>`; }).join('')}</div>`;
+    body.innerHTML = `<div class="dhx-grid">${maps.map((m, i) => {
+      const levelsForMap = DHX_LEVELS.filter(l => l.map === i);
+      const first = levelsForMap[0];
+      if (!first) {
+        const unlocked = unlockedMaps.includes(m.id);
+        return `<div class="dhx-card ${unlocked ? '' : 'locked'}"><div class="dhx-icon">${unlocked ? (m.icon || '🌍') : '🔒'}</div><h3>${m.name}</h3><p>Bioma Especial<br>${m.time}<br>${unlocked ? 'Disponible' : 'Desbloquear en Tienda'}</p><button ${unlocked ? '' : 'disabled'} data-dhx-action="select-special-map" data-map="${m.id}">${unlocked ? 'Jugar aquí' : 'Bloqueado'}</button></div>`;
+      }
+      const last = levelsForMap[levelsForMap.length - 1];
+      const unlocked = dhxProgress.currentLevel >= first.id;
+      return `<div class="dhx-card ${unlocked ? '' : 'locked'}"><div class="dhx-icon">${unlocked ? (m.icon || ['🌅','🔥','❄️','🌌'][i] || '🗺️') : '🔒'}</div><h3>${m.name}</h3><p>Niveles ${first.id}–${last.id}<br>${m.time}<br>${unlocked ? 'Disponible' : 'Se desbloquea en nivel ' + first.id}</p><button ${unlocked ? '' : 'disabled'} data-dhx-action="select-map" data-level="${first.id}">${unlocked ? 'Jugar aquí' : 'Bloqueado'}</button></div>`;
+    }).join('')}</div>`;
   } else if (kind === 'atlas') {
     title.textContent = 'Personalizar a Atlas';
     body.innerHTML = `<div class="dhx-shop-note">Equipa collares, bandanas y celebraciones. Son cosméticos: no cambian el daño ni la precisión.</div><div class="dhx-grid">${DHX_COSMETICS.map(c => { const owned = dhxProgress.ownedCosmetics.includes(c.id); const equipped = Object.values(dhxProgress.equipped).includes(c.id); return `<div class="dhx-card ${equipped ? 'active' : ''}"><div class="dhx-icon">${c.icon}</div><h3>${c.name}</h3><p>${equipped ? 'Equipado' : owned ? 'Desbloqueado' : dhxCurrencyLabel(c)}</p><button data-dhx-action="${owned ? 'equip-cosmetic' : 'buy-cosmetic'}" data-item="${c.id}">${equipped ? 'Equipado ✓' : owned ? 'Equipar' : 'Comprar'}</button></div>`; }).join('')}</div>`;
