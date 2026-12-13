@@ -1,4 +1,4 @@
-const CACHE_NAME = 'doberman-hunt-v3.1';
+const CACHE_NAME = 'doberman-hunt-v3.2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
