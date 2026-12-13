@@ -1,22 +1,22 @@
-const CACHE_NAME = 'doberman-hunt-v3.0';
+const CACHE_NAME = 'doberman-hunt-v3.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './favicon.ico',
   './favicon.png',
-  './assets/logo_circular.png',
-  './assets/portada.png',
-  './assets/audio/atlas-bark.wav',
-  './assets/audio/atlas-happy.wav',
-  './assets/audio/duck-fall.wav',
-  './assets/audio/heartbeat.wav',
-  './assets/audio/minigun-loop.wav',
-  './assets/audio/minigun-spinup.wav',
-  './assets/audio/minigun-stop.wav',
-  './assets/audio/rpg-explosion.wav',
-  './assets/audio/rpg-flight.wav',
-  './assets/audio/rpg-launch.wav'
+  './assets/logo_circular.webp',
+  './assets/portada.webp',
+  './assets/audio/atlas-bark.mp3',
+  './assets/audio/atlas-happy.mp3',
+  './assets/audio/duck-fall.mp3',
+  './assets/audio/heartbeat.mp3',
+  './assets/audio/minigun-loop.mp3',
+  './assets/audio/minigun-spinup.mp3',
+  './assets/audio/minigun-stop.mp3',
+  './assets/audio/rpg-explosion.mp3',
+  './assets/audio/rpg-flight.mp3',
+  './assets/audio/rpg-launch.mp3'
 ];
 
 self.addEventListener('install', event => {

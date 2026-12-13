@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="DOBERMAN HUNT — Edición Dóberman 3D">
 <meta property="og:description" content="Apunta y dispara a las aves antes de que huyan. Atlas cobrará cada presa al final de la ronda.">
-<meta property="og:image" content="assets/portada.png">
+<meta property="og:image" content="https://doberman-hunt-3d.vercel.app/assets/portada.webp">
 
 <!-- Favicon / Icons / PWA -->
 <link rel="manifest" href="manifest.json">
@@ -22,12 +22,12 @@
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
-<link rel="apple-touch-icon" href="assets/logo_circular.png">
+<link rel="apple-touch-icon" href="assets/logo_circular.webp">
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Bungee&family=Montserrat:wght@400;600;700;800;900&family=Press+Start+2P&family=Russo+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 
 <!-- Google Identity Services (Guardado de progreso en la nube) -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -79,24 +79,13 @@ button {
 button:focus-visible { outline: 2px solid var(--c-yellow); outline-offset: 3px; }
 button:disabled { opacity: 0.38; cursor: not-allowed; }
 
-/* Ocultar cualquier marca de agua de Netlify */
-iframe[src*="netlify"],
-iframe[id*="netlify"],
-iframe[title*="Netlify"],
-#netlify-drawer,
-#netlify-drawer-frame,
-.netlify-badge,
-[data-netlify-drawer],
-netlify-badge {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  position: absolute !important;
-  top: -9999px !important;
-  left: -9999px !important;
-  width: 0 !important;
-  height: 0 !important;
+/* Optimización GPU móvil: desactivar backdrop-filter en pantallas <= 768px */
+@media (max-width: 768px) {
+  .glass, .modal-card, .hud-pill, [style*="backdrop-filter"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(14, 18, 24, 0.94);
+  }
 }
 
 #world {
@@ -1772,7 +1761,7 @@ body.cinematic-mode .btn-nuke-ulti { display: none !important; }
 <div id="splash-screen">
   <div class="splash-content">
     <div class="splash-logo-wrap">
-      <img src="assets/logo_circular.png" alt="Atlas Dóberman" class="splash-logo">
+      <img src="assets/logo_circular.webp" alt="Atlas Dóberman" class="splash-logo">
       <div class="splash-glow"></div>
     </div>
     <h1 class="splash-title">DOBERMAN <span>HUNT 3D</span></h1>
@@ -1862,7 +1851,7 @@ body.cinematic-mode .btn-nuke-ulti { display: none !important; }
 <div id="egg-splatter">
   <div class="freeze-badge">❄️ ¡PANTALLA CONGELADA! 2.5s</div>
   <div class="pixel-egg-container">
-    <img src="assets/pixel_egg_splat.png" class="pixel-egg-img" alt="Huevo Estrellado">
+    <img src="assets/pixel_egg_splat.webp" class="pixel-egg-img" alt="Huevo Estrellado">
   </div>
   <div class="yolk-blob"></div>
 </div>
@@ -1918,7 +1907,7 @@ body.cinematic-mode .btn-nuke-ulti { display: none !important; }
   <div class="top">
     <div class="brand-group">
       <div class="brand-title-wrap">
-        <img src="assets/logo_circular.png" alt="Atlas Doberman" class="brand-logo-img">
+        <img src="assets/logo_circular.webp" alt="Atlas Doberman" class="brand-logo-img">
         <div class="brand-text">
           <span class="brand-main">DOBERMAN</span>
           <span class="brand-badge">HUNT 3D</span>
@@ -2034,7 +2023,7 @@ body.cinematic-mode .btn-nuke-ulti { display: none !important; }
 <div class="overlay" id="menu">
   <div class="card card-wide">
     <div class="hero-banner">
-      <img src="assets/logo_circular.png" alt="Doberman Hunt Logo" class="hero-emblem">
+      <img src="assets/logo_circular.webp" alt="Doberman Hunt Logo" class="hero-emblem">
       <div class="hero-headings">
         <h1>DOBERMAN</h1>
         <div class="hero-subtitle">HUNT</div>
@@ -2056,7 +2045,7 @@ body.cinematic-mode .btn-nuke-ulti { display: none !important; }
     <!-- Tarjeta de Perfil Google Auth & Guardado en la Nube -->
     <div class="google-profile-card" id="google-profile-card">
       <div class="google-avatar" id="google-avatar">
-        <img id="google-avatar-img" src="assets/logo_circular.png" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
+        <img id="google-avatar-img" src="assets/logo_circular.webp" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;">
       </div>
       <div class="google-info">
         <strong id="google-name">Cazador Invitado</strong>
@@ -2071,7 +2060,7 @@ body.cinematic-mode .btn-nuke-ulti { display: none !important; }
     <!-- Onboarding Interactivo de Atlas: "¿Esta opción es para...?" -->
     <div class="atlas-tour-card" id="atlas-tour-card">
       <div class="atlas-tour-header">
-        <img src="assets/logo_circular.png" alt="Atlas K9" class="atlas-tour-avatar">
+        <img src="assets/logo_circular.webp" alt="Atlas K9" class="atlas-tour-avatar">
         <div class="atlas-tour-meta">
           <strong id="atlas-tour-step-title">🐕 Atlas te guía: ¡Bienvenido!</strong>
           <span class="atlas-step-badge" id="atlas-tour-badge">Paso 1 de 4</span>
@@ -2322,7 +2311,7 @@ body.cinematic-mode .btn-nuke-ulti { display: none !important; }
     <span style="font-size: 11px; color: var(--c-muted); text-transform: uppercase; letter-spacing: 1px;">Espacio Publicitario</span>
     <h3 style="margin: 12px 0; font-family: var(--font-russo); color: #fff;">DOBERMAN HUNT ARCADE</h3>
     <div style="background: rgba(255,255,255,0.05); padding: 18px; border-radius: 12px; margin: 12px 0;">
-      <img src="assets/logo_circular.png" style="width: 60px; height: 60px; border-radius: 50%;" alt="Logo">
+      <img src="assets/logo_circular.webp" style="width: 60px; height: 60px; border-radius: 50%;" alt="Logo">
       <p style="font-size: 12px; color: var(--c-muted); margin-top: 8px;">Elimina todos los anuncios automáticos adquiriendo el pase "Sin Anuncios" en la tienda.</p>
     </div>
     <button id="ad-close-btn" class="cta" style="cursor: pointer;">Saltar Anuncio ✕ <span id="ad-timer-count" style="font-size: 11px; opacity: 0.8; margin-left: 6px;">(3s)</span></button>
@@ -3211,10 +3200,10 @@ function ejectCasing() {
    MODELADO DE AVES Y SPRITES 16-BIT RETRO PIXEL ART
    ========================================================================== */
 const duckTextureLoader = new THREE.TextureLoader();
-const duckTexFlapUp = duckTextureLoader.load('assets/ducks/duck_flap_up.png');
-const duckTexGlide = duckTextureLoader.load('assets/ducks/duck_glide.png');
-const duckTexFlapDown = duckTextureLoader.load('assets/ducks/duck_flap_down.png');
-const duckTexFall = duckTextureLoader.load('assets/ducks/duck_fall.png');
+const duckTexFlapUp = duckTextureLoader.load('assets/ducks/duck_flap_up.webp');
+const duckTexGlide = duckTextureLoader.load('assets/ducks/duck_glide.webp');
+const duckTexFlapDown = duckTextureLoader.load('assets/ducks/duck_flap_down.webp');
+const duckTexFall = duckTextureLoader.load('assets/ducks/duck_fall.webp');
 
 [duckTexFlapUp, duckTexGlide, duckTexFlapDown, duckTexFall].forEach(t => {
   t.magFilter = THREE.NearestFilter;
@@ -3832,23 +3821,58 @@ function makeEnvironment(index) {
   lake.rotation.x = -Math.PI / 2;
   lake.scale.set(18, 12, 1);
 
+  // Montañas con InstancedMesh (1 draw call en lugar de 28)
+  const mountainGeo = new THREE.ConeGeometry(1, 1, 5);
+  const mountainMat = mat(index === 2 ? 0x829eac : 0x485848);
+  const mountains = new THREE.InstancedMesh(mountainGeo, mountainMat, 28);
+  const dummy = new THREE.Object3D();
   for (let i = 0; i < 28; i++) {
     const x = (Math.random() - 0.5) * 110;
     const z = -38 - Math.random() * 45;
+    const r = 8 + Math.random() * 12;
     const h = 9 + Math.random() * 24;
-    mesh(new THREE.ConeGeometry(8 + Math.random() * 12, h, 5), mat(index === 2 ? 0x829eac : 0x485848), environment, x, h / 2 - 0.5, z);
+    dummy.position.set(x, h / 2 - 0.5, z);
+    dummy.scale.set(r, h, r);
+    dummy.updateMatrix();
+    mountains.setMatrixAt(i, dummy.matrix);
   }
+  mountains.instanceMatrix.needsUpdate = true;
+  environment.add(mountains);
 
-  // Árboles cúbicos estilo Minecraft
+  // Árboles cúbicos estilo Minecraft con InstancedMesh (2 draw calls en lugar de 144)
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  const trunkMat = mat(cfg.trunk, { roughness: 0.9 });
+  const leafMat = mat(cfg.leaf, { roughness: 0.95 });
+  const trunks = new THREE.InstancedMesh(unitBox, trunkMat, 36);
+  const leaves = new THREE.InstancedMesh(unitBox, leafMat, 36 * 3);
   for (let i = 0; i < 36; i++) {
     const x = (i % 2 ? -1 : 1) * (14 + Math.random() * 32);
     const z = -3 - Math.random() * 48;
     const h = 3.2 + Math.random() * 3.5;
-    box(environment, mat(cfg.trunk, { roughness: 0.9 }), x, h / 2, z, 0.7, h, 0.7);
-    box(environment, mat(cfg.leaf, { roughness: 0.95 }), x, h + 0.4, z, 2.5, 1.0, 2.5);
-    box(environment, mat(cfg.leaf, { roughness: 0.95 }), x, h + 1.2, z, 1.8, 0.9, 1.8);
-    box(environment, mat(cfg.leaf, { roughness: 0.95 }), x, h + 1.9, z, 1.0, 0.7, 1.0);
+    dummy.position.set(x, h / 2, z);
+    dummy.scale.set(0.7, h, 0.7);
+    dummy.updateMatrix();
+    trunks.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(x, h + 0.4, z);
+    dummy.scale.set(2.5, 1.0, 2.5);
+    dummy.updateMatrix();
+    leaves.setMatrixAt(i * 3, dummy.matrix);
+
+    dummy.position.set(x, h + 1.2, z);
+    dummy.scale.set(1.8, 0.9, 1.8);
+    dummy.updateMatrix();
+    leaves.setMatrixAt(i * 3 + 1, dummy.matrix);
+
+    dummy.position.set(x, h + 1.9, z);
+    dummy.scale.set(1.0, 0.7, 1.0);
+    dummy.updateMatrix();
+    leaves.setMatrixAt(i * 3 + 2, dummy.matrix);
   }
+  trunks.instanceMatrix.needsUpdate = true;
+  leaves.instanceMatrix.needsUpdate = true;
+  environment.add(trunks);
+  environment.add(leaves);
 
   // ===== ELEMENTOS DE CIELO POR MAPA (CON NUBES DINÁMICAS DRIFTING) =====
   driftingClouds = [];
@@ -4381,21 +4405,21 @@ function updateRetroWeaponSprite() {
   if (!img) return;
 
   if (typeof dhxCampaignLevel !== 'undefined' && dhxCampaignLevel > 0) {
-    if (dhxCampaignLevel === 1) { img.src = 'assets/retro_weapons/stone.png'; return; }
-    if (dhxCampaignLevel === 2) { img.src = 'assets/retro_weapons/cauchera.png'; return; }
-    if (dhxCampaignLevel === 3) { img.src = 'assets/retro_weapons/ballesta.png'; return; }
-    if (dhxCampaignLevel === 4) { img.src = 'assets/retro_weapons/pistol.png'; return; }
-    if (dhxCampaignLevel === 5) { img.src = 'assets/retro_weapons/shotgun.png'; return; }
-    if (dhxCampaignLevel >= 6 && dhxCampaignLevel <= 11) { img.src = 'assets/retro_weapons/minigun.png'; return; }
-    if (dhxCampaignLevel === 12) { img.src = 'assets/retro_weapons/feeder.png'; return; }
+    if (dhxCampaignLevel === 1) { img.src = 'assets/retro_weapons/stone.webp'; return; }
+    if (dhxCampaignLevel === 2) { img.src = 'assets/retro_weapons/cauchera.webp'; return; }
+    if (dhxCampaignLevel === 3) { img.src = 'assets/retro_weapons/ballesta.webp'; return; }
+    if (dhxCampaignLevel === 4) { img.src = 'assets/retro_weapons/pistol.webp'; return; }
+    if (dhxCampaignLevel === 5) { img.src = 'assets/retro_weapons/shotgun.webp'; return; }
+    if (dhxCampaignLevel >= 6 && dhxCampaignLevel <= 11) { img.src = 'assets/retro_weapons/minigun.webp'; return; }
+    if (dhxCampaignLevel === 12) { img.src = 'assets/retro_weapons/feeder.webp'; return; }
   }
 
   // Selección manual de arsenal 0 a 4
-  if (weapon === 0) img.src = 'assets/retro_weapons/cauchera.png';
-  else if (weapon === 1) img.src = 'assets/retro_weapons/ballesta.png';
-  else if (weapon === 2) img.src = 'assets/retro_weapons/pistol.png';
-  else if (weapon === 3) img.src = 'assets/retro_weapons/shotgun.png';
-  else img.src = 'assets/retro_weapons/minigun.png';
+  if (weapon === 0) img.src = 'assets/retro_weapons/cauchera.webp';
+  else if (weapon === 1) img.src = 'assets/retro_weapons/ballesta.webp';
+  else if (weapon === 2) img.src = 'assets/retro_weapons/pistol.webp';
+  else if (weapon === 3) img.src = 'assets/retro_weapons/shotgun.webp';
+  else img.src = 'assets/retro_weapons/minigun.webp';
 }
 
 function updateHUD() {
@@ -4692,7 +4716,7 @@ function activateUltiNuke() {
   ultiCooldown = ULTI_COOLDOWN_TIME;
   updateUltiUI();
 
-  dhxPlaySfx('assets/audio/rpg-explosion.wav', 1.0);
+  dhxPlaySfx('assets/audio/rpg-explosion.mp3', 1.0);
   $('wave-flash').style.opacity = '0.9';
   setTimeout(() => $('wave-flash').style.opacity = '0', 250);
 
@@ -4718,10 +4742,17 @@ function activateUltiNuke() {
   }
 }
 
+let _lastUltiState = '';
 function updateUltiUI() {
   const btn = $('btn-nuke-ulti');
   if (!btn) return;
-  if (state !== 'playing') {
+  const nextState = state !== 'playing'
+    ? 'hidden'
+    : (ultiCooldown > 0 ? 'cool:' + Math.ceil(ultiCooldown) : 'ready');
+  if (nextState === _lastUltiState) return;
+  _lastUltiState = nextState;
+
+  if (nextState === 'hidden') {
     btn.style.display = 'none';
     return;
   }
@@ -5484,7 +5515,7 @@ function handleHeavyWeaponFire(heavy) {
     mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.55, 8), materials.gunMetal, bazookaGroup);
     mesh(new THREE.ConeGeometry(0.09, 0.22, 8), mat(0xff0055, { emissive: 0xff5500, emissiveIntensity: 1.5 }), bazookaGroup, 0, 0.32, 0);
     projectiles.push({ type: 'bazooka', mesh: bazookaGroup, start, target, age: 0, duration: 0.35 });
-    dhxPlaySfx('assets/audio/rpg-launch.wav', 1.0);
+    dhxPlaySfx('assets/audio/rpg-launch.mp3', 1.0);
   }
 }
 
@@ -5620,7 +5651,7 @@ function explodeProjectile(p) {
     puff(pos, 0xff0055, 80, 4.0);
     puff(pos, 0xffea00, 55, 3.0);
     ring(pos, 0xd90429, 9.5);
-    dhxPlaySfx('assets/audio/rpg-explosion.wav', 1.0);
+    dhxPlaySfx('assets/audio/rpg-explosion.mp3', 1.0);
     const victims = ducks.filter(d => !d.dead && d.root.position.distanceTo(pos) < 9.0);
     registerHit(victims, 4, 'rpg');
     toast('💥 ¡DETONACIÓN COLOSAL DE BÁSUCA!');
@@ -6441,6 +6472,9 @@ function updateViewmodel(dt) {
   muzzleLight.position.copy(muzzleOffset);
 }
 
+const SHARED_DROP_GEO = new THREE.DodecahedronGeometry(0.06, 0);
+const SHARED_RING_GEO = new THREE.TorusGeometry(0.5, 0.035, 6, 24);
+
 function updateCasings(dt) {
   for (let i = casings.length - 1; i >= 0; i--) {
     const c = casings[i];
@@ -6452,7 +6486,8 @@ function updateCasings(dt) {
 
     if (c.life <= 0) {
       scene.remove(c.mesh);
-      c.mesh.geometry.dispose();
+      if (c.mesh.geometry && c.mesh.geometry !== SHARED_DROP_GEO) c.mesh.geometry.dispose();
+      if (c.mesh.material) c.mesh.material.dispose();
       casings.splice(i, 1);
     }
   }
@@ -6468,7 +6503,8 @@ function updateFX(dt) {
     p.mesh.material.opacity = Math.max(0, p.life / p.max);
     if (p.life <= 0) {
       scene.remove(p.mesh);
-      p.mesh.geometry.dispose();
+      if (p.mesh.geometry && p.mesh.geometry !== SHARED_DROP_GEO) p.mesh.geometry.dispose();
+      if (p.mesh.material) p.mesh.material.dispose();
       particles.splice(i, 1);
     }
   }
@@ -6480,7 +6516,8 @@ function updateFX(dt) {
     r.mesh.material.opacity = Math.max(0, 1 - t);
     if (t >= 1) {
       scene.remove(r.mesh);
-      r.mesh.geometry.dispose();
+      if (r.mesh.geometry && r.mesh.geometry !== SHARED_RING_GEO) r.mesh.geometry.dispose();
+      if (r.mesh.material) r.mesh.material.dispose();
       rings.splice(i, 1);
     }
   }
@@ -6703,16 +6740,16 @@ const DHX_COSMETICS = [
 ];
 
 const DHX_AUDIO = {
-  'minigun-spinup': 'assets/audio/minigun-spinup.wav',
-  'minigun-loop': 'assets/audio/minigun-loop.wav',
-  'minigun-stop': 'assets/audio/minigun-stop.wav',
-  'rpg-launch': 'assets/audio/rpg-launch.wav',
-  'rpg-flight': 'assets/audio/rpg-flight.wav',
-  'rpg-explosion': 'assets/audio/rpg-explosion.wav',
-  'atlas-bark': 'assets/audio/atlas-bark.wav',
-  'atlas-happy': 'assets/audio/atlas-happy.wav',
-  'duck-fall': 'assets/audio/duck-fall.wav',
-  heartbeat: 'assets/audio/heartbeat.wav'
+  'minigun-spinup': 'assets/audio/minigun-spinup.mp3',
+  'minigun-loop': 'assets/audio/minigun-loop.mp3',
+  'minigun-stop': 'assets/audio/minigun-stop.mp3',
+  'rpg-launch': 'assets/audio/rpg-launch.mp3',
+  'rpg-flight': 'assets/audio/rpg-flight.mp3',
+  'rpg-explosion': 'assets/audio/rpg-explosion.mp3',
+  'atlas-bark': 'assets/audio/atlas-bark.mp3',
+  'atlas-happy': 'assets/audio/atlas-happy.mp3',
+  'duck-fall': 'assets/audio/duck-fall.mp3',
+  heartbeat: 'assets/audio/heartbeat.mp3'
 };
 
 const DHX_SAVE_KEY = 'dobermanHuntProgressV2';
@@ -7847,7 +7884,7 @@ const GoogleAuthManager = {
         this.user = {
           name: 'Cazador Soberano',
           email: 'local@dobermanhunt.game',
-          picture: 'assets/logo_circular.png',
+          picture: 'assets/logo_circular.webp',
           sub: 'local-operator',
           syncTime: new Date().toLocaleTimeString()
         };
@@ -7871,7 +7908,7 @@ const GoogleAuthManager = {
         this.user = {
           name: user.displayName || user.email.split('@')[0],
           email: user.email,
-          picture: user.photoURL || 'assets/logo_circular.png',
+          picture: user.photoURL || 'assets/logo_circular.webp',
           sub: user.uid,
           syncTime: new Date().toLocaleTimeString()
         };
@@ -7949,7 +7986,7 @@ const GoogleAuthManager = {
     this.user = {
       name: formattedName,
       email: email,
-      picture: 'assets/logo_circular.png',
+      picture: 'assets/logo_circular.webp',
       syncTime: new Date().toLocaleTimeString()
     };
     this.saveProgress();
@@ -8023,12 +8060,12 @@ const GoogleAuthManager = {
     const btnText = $('google-btn-text');
 
     if (this.user) {
-      if (avatar) avatar.src = this.user.picture || 'assets/logo_circular.png';
+      if (avatar) avatar.src = this.user.picture || 'assets/logo_circular.webp';
       if (nameEl) nameEl.textContent = this.user.name;
       if (statusEl) statusEl.textContent = '☁️ ' + this.user.email;
       if (btnText) btnText.textContent = this.user.email.split('@')[0] + ' ✓';
     } else {
-      if (avatar) avatar.src = 'assets/logo_circular.png';
+      if (avatar) avatar.src = 'assets/logo_circular.webp';
       if (nameEl) nameEl.textContent = 'Cazador Invitado';
       if (statusEl) statusEl.textContent = '☁️ Guardado local activo';
       if (btnText) btnText.textContent = 'Conectar Google';
@@ -8061,25 +8098,6 @@ try {
   }
 } catch (e) {}
 
-// Eliminación quirúrgica y permanente de cualquier marca de agua o drawer de Netlify
-const killNetlifyBadges = () => {
-  const selectors = [
-    'iframe[src*="netlify"]',
-    'iframe[id*="netlify"]',
-    'iframe[title*="Netlify"]',
-    '#netlify-drawer',
-    '#netlify-drawer-frame',
-    '.netlify-badge',
-    '[data-netlify-drawer]',
-    'netlify-badge'
-  ];
-  selectors.forEach(sel => {
-    document.querySelectorAll(sel).forEach(el => el.remove());
-  });
-};
-killNetlifyBadges();
-const netlifyObserver = new MutationObserver(killNetlifyBadges);
-netlifyObserver.observe(document.documentElement, { childList: true, subtree: true });
 </script>
 </body>
 </html>
